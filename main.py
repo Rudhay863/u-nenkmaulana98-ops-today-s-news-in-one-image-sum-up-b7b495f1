@@ -9,13 +9,30 @@ import os
 from PIL import Image, ImageDraw, ImageFont
 
 W, H = 1024, 1024
-OUT = "/output/entry.png"
+# The grader runs with no network on a read-only filesystem and sets
+# MAKEFUN_OUTPUT_DIR (to /output); honour it, defaulting to /output.
+OUT = os.path.join(os.environ.get("MAKEFUN_OUTPUT_DIR", "/output"), "entry.png")
 
-SERIF = "/usr/share/fonts/truetype/dejavu/DejaVuSerif-Bold.ttf"
-SERIF_R = "/usr/share/fonts/truetype/dejavu/DejaVuSerif.ttf"
-SANS = "/usr/share/fonts/truetype/dejavu/DejaVuSans.ttf"
-SANS_B = "/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf"
-SANS_I = "/usr/share/fonts/truetype/dejavu/DejaVuSans-Oblique.ttf"
+# Fonts are vendored in repo/fonts/ (DejaVu, freely licensed — see
+# fonts/LICENSE-DejaVu) so the program does not depend on system fonts,
+# which the grader's slim image does not ship. Fall back to the system
+# paths only if a bundled file is missing.
+_HERE = os.path.dirname(os.path.abspath(__file__))
+_SYS_FONTS = "/usr/share/fonts/truetype/dejavu"
+
+
+def _font_path(name):
+    bundled = os.path.join(_HERE, "fonts", name)
+    if os.path.exists(bundled):
+        return bundled
+    return os.path.join(_SYS_FONTS, name)
+
+
+SERIF = _font_path("DejaVuSerif-Bold.ttf")
+SERIF_R = _font_path("DejaVuSerif.ttf")
+SANS = _font_path("DejaVuSans.ttf")
+SANS_B = _font_path("DejaVuSans-Bold.ttf")
+SANS_I = _font_path("DejaVuSans-Oblique.ttf")
 
 PAPER = (250, 244, 230)
 INK = (22, 22, 22)
